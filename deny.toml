@@ -1,0 +1,54 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+[graph]
+all-features = true
+
+[licenses]
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    # Apache-2.0 plus an exception that only loosens it for compiled code. It is
+    # global, not per crate, because wasmtime, cranelift and the wasi crates are
+    # dozens of crates under this licence.
+    "Apache-2.0 WITH LLVM-exception",
+]
+confidence-threshold = 0.8
+# Unmodified transitive Tauri dependencies. MPL-2.0 is file-level copyleft and does not
+# affect our MIT/Apache code, so it stays a per-crate exception and off the global list.
+exceptions = [
+    { crate = "cssparser", allow = ["MPL-2.0"] },
+    { crate = "cssparser-macros", allow = ["MPL-2.0"] },
+    { crate = "selectors", allow = ["MPL-2.0"] },
+    { crate = "dtoa-short", allow = ["MPL-2.0"] },
+    { crate = "option-ext", allow = ["MPL-2.0"] },
+    # Permissive data licence of Mozilla's CA root list. Transitive via tauri-plugin-updater
+    # -> reqwest -> rustls-platform-verifier, which builds it only for wasm32, never for the
+    # desktop targets.
+    { crate = "webpki-root-certs", allow = ["CDLA-Permissive-2.0"] },
+    # Boost Software License: permissive, OSI approved, no notice needed in compiled code.
+    # The Windows clipboard behind tauri-plugin-clipboard-manager -> arboard (chart images).
+    { crate = "clipboard-win", allow = ["BSL-1.0"] },
+    { crate = "error-code", allow = ["BSL-1.0"] },
+]
+unused-allowed-license = "allow"
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+# Every outgoing connection goes through `sandchart_data::net::Net` (ADR 0012). Clippy
+# keeps our own code from opening one past it; this keeps a new dependency from bringing
+# a network client of its own. Only the crates named as wrappers may depend on these.
+deny = [
+    { crate = "reqwest", wrappers = ["sandchart-data", "sandchart-app", "tauri-plugin-updater", "tauri"], reason = "HTTP goes through sandchart_data::net::Net; the updater plugin's client is gated in update.rs, and tauri uses it on Android and iOS only" },
+    { crate = "tokio-tungstenite", wrappers = ["sandchart-data"], reason = "WebSockets go through sandchart_data::net::Net" },
+    { crate = "tungstenite", wrappers = ["tokio-tungstenite"], reason = "WebSockets go through sandchart_data::net::Net" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
